@@ -815,6 +815,25 @@ try {
   check("upload 결과는 페이지가 받은 파일(이름·크기)과 그때 페이지가 보였는지를 돌려줌",
     uploaded?.files?.[0]?.name === "LICENSE" && uploaded.files[0].size > 0 && uploaded.visibility === "visible",
   JSON.stringify(uploaded));
+  const drawnCheck = await callTool("browserAct", {
+    sessionRef,
+    actions: [{ kind: "check", locator: { by: "role", value: "checkbox", name: "Accept drawn terms" }, timeoutMs: 2000,
+      expectedRisk: "externalEffect" }],
+  });
+  const transparentCover = await callTool("browserAct", {
+    sessionRef,
+    actions: [{ kind: "click", selector: "#readiness-hidden", timeoutMs: 300, expectedRisk: "externalEffect" }],
+  });
+  const drawnState = toolText(await browserCommand(sessionRef, "Runtime.evaluate", {
+    expression: "window.browserControlFixture.actionability()", returnByValue: true,
+  }, "externalEffect")).result?.result?.value;
+  check("그린 모양 위에 투명하게 덮은 체크 칸(Material)은 사람처럼 누르고, 포인터가 도달하지 않는 투명 덮개는 누르지 않음",
+    drawnCheck.result.isError !== true && drawnState?.counts.drawnCheck === 1
+      && drawnState.trusted.drawnCheck === true && drawnState.drawnChecked === true
+      && transparentCover.result.isError === true
+      && toolText(transparentCover).code === "BROWSER_AUTOMATION_ACTIONABILITY_TIMEOUT",
+  JSON.stringify({ drawn: toolText(drawnCheck).code || "ok", cover: toolText(transparentCover).code,
+    counts: drawnState?.counts }));
 
   const dialogAction = toolText(await callTool("browserAct", {
     sessionRef,

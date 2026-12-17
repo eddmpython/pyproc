@@ -15,6 +15,9 @@
     #ancestor-hit-wrap { width: 180px; height: 40px; }
     #ancestor-hit-action { width: 100%; height: 100%; pointer-events: none; }
     #readiness-hidden { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
+    #drawn-check-wrap { position: relative; display: inline-block; width: 40px; height: 40px; }
+    #drawn-check-action { position: absolute; inset: 0; width: 40px; height: 40px; margin: 0; opacity: 0; z-index: 1; }
+    #drawn-check-box { position: absolute; left: 11px; top: 11px; width: 14px; height: 14px; border: 2px solid; }
     #lazy-asset { display: block; margin-top: 2200px; width: 320px; height: 180px; background: #ddd; }
   </style>
 </head>
@@ -47,6 +50,8 @@
       <input id="semantic-email" type="email" data-testid="email-field">
       <button id="hover-action" type="button" data-testid="hover-action">Hover action</button>
       <label><input id="check-action" type="checkbox"> Receive updates</label>
+      <span id="drawn-check-wrap"><input id="drawn-check-action" type="checkbox" aria-labelledby="drawn-check-label"><span
+        id="drawn-check-box"></span></span><span id="drawn-check-label">Accept drawn terms</span>
       <input id="upload-action" type="file" data-testid="upload-field">
       <input id="hidden-upload-action" type="file" data-testid="hidden-upload-field" style="display: none">
       <button id="dialog-action" type="button">Confirm action</button>
@@ -158,7 +163,7 @@
       while (true) { /* renderer를 고의로 멈춰 post-send browser death를 실측한다. */ }
     });
     const actionabilityCounts = { moving: 0, covered: 0, enabled: 0, offscreen: 0, ancestor: 0,
-      shadow: 0, frame: 0, hover: 0, check: 0, drag: 0 };
+      shadow: 0, frame: 0, hover: 0, check: 0, drawnCheck: 0, drag: 0 };
     const trusted = {};
     const points = {};
     const recordAction = (name, event) => {
@@ -173,6 +178,7 @@
     document.getElementById("ancestor-hit-action").addEventListener("click", (event) => recordAction("ancestor", event));
     document.getElementById("hover-action").addEventListener("mouseenter", (event) => recordAction("hover", event));
     document.getElementById("check-action").addEventListener("change", (event) => recordAction("check", event));
+    document.getElementById("drawn-check-action").addEventListener("change", (event) => recordAction("drawnCheck", event));
     let dialogDecision = null;
     document.getElementById("dialog-action").addEventListener("click", () => {
       dialogDecision = confirm("browser control confirmation") ? "accepted" : "dismissed";
@@ -257,6 +263,7 @@
         email: document.getElementById("semantic-email").value,
         focused: document.activeElement?.id || null,
         checked: document.getElementById("check-action").checked,
+        drawnChecked: document.getElementById("drawn-check-action").checked,
         files: Array.from(document.getElementById("upload-action").files || [], (file) => file.name),
         hiddenFiles: Array.from(document.getElementById("hidden-upload-action").files || [], (file) => file.name),
         dialogDecision,

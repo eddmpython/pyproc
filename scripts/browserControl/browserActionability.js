@@ -60,8 +60,10 @@ export const BROWSER_ACTIONABILITY_FUNCTION = `function(requirements) {
   const rect = this.getClientRects()[0] || this.getBoundingClientRect();
   const style = getComputedStyle(this);
   const connected = this.isConnected;
-  const visible = connected && style.display !== "none" && style.visibility !== "hidden"
-    && Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
+  const rendered = connected && style.display !== "none" && style.visibility !== "hidden"
+    && rect.width > 0 && rect.height > 0;
+  const seen = Number(style.opacity) > 0;
+  const pointer = requirements.receivesEvents === true;
   const enabled = !this.matches(":disabled") && this.getAttribute("aria-disabled") !== "true";
   const editable = this.isContentEditable || ((this.tagName === "INPUT" || this.tagName === "TEXTAREA")
     && !this.readOnly && !this.disabled && this.type !== "hidden");
@@ -124,6 +126,10 @@ export const BROWSER_ACTIONABILITY_FUNCTION = `function(requirements) {
       view = view.parent;
     }
   }
+  // A page often lays a transparent native control over its own drawing of it (a Material check box). The pointer lands
+  // on that control there, so for an action that needs the pointer, being rendered and hit at its centre is being
+  // visible. A wait for "hidden" still counts a transparent element as hidden, as a person sees it.
+  const visible = rendered && (seen || (pointer && receivesEvents));
   const reasons = [];
   if (!connected) reasons.push("notAttached");
   if (requirements.visible && !visible) reasons.push("notVisible");
@@ -146,7 +152,7 @@ export const BROWSER_ACTIONABILITY_FUNCTION = `function(requirements) {
     editable,
     inViewport,
     receivesEvents,
-    needsScroll: visible && !inViewport,
+    needsScroll: rendered && (seen || pointer) && !inViewport,
     reasons,
   };
 }`;

@@ -12,6 +12,18 @@ happen only on an explicit maintainer decision; the Unreleased section accumulat
 소비자가 핀한 버전에 아직 없는 subpath 목록이다(위 주석이 기계 판독 정본). 출하 문서가 이 이름을
 예시로 쓰면 미출하 표식이 함께 있어야 하고, tests/contracts/publicSurface.mjs가 그것을 문다.
 
+### Fixed
+
+- **A check box a page draws under a transparent native control can be clicked.** Material check boxes (the Google
+  Cloud console has them) lay a transparent `input` over the box they draw, and a click or check on that input timed
+  out as `notVisible`. An action that needs the pointer now counts a rendered element as visible when the pointer lands
+  on it at its centre. A transparent element the pointer does not reach is still refused, and a wait for `hidden` still
+  counts a transparent element as hidden.
+
+  한국어: 페이지가 그린 체크 모양 위에 투명한 입력 요소를 덮은 체크 칸(구글 클라우드 콘솔의 Material 체크 칸)을 누르면
+  `notVisible`로 시간이 초과되던 문제를 수정했다. 포인터가 필요한 동작은 요소 가운데에서 포인터가 그 요소에 도달하면 보이는
+  요소로 판정한다. 포인터가 도달하지 않는 투명 요소는 계속 누르지 않고, `hidden` 대기는 투명 요소를 계속 숨은 요소로 판정한다.
+
 ## 0.0.46 - 2026-11-12
 
 ### Fixed
