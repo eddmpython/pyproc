@@ -1,8 +1,8 @@
 {
   "format": "pyproc-skill-catalog",
   "version": 1,
-  "generatedFromDigest": "sha256:f12c1b9d5de22f249043a4ea966d88ef22d7e55136d450171c4fdff288952876",
-  "catalogDigest": "sha256:e5d518b0994d767c8bc1512219d27ec16aa157d78e50103650ff16007e1b8359",
+  "generatedFromDigest": "sha256:da61adeb7691c0809d0c60b093b4bdf93bf90fab7026dfe26ca569dca0110db7",
+  "catalogDigest": "sha256:dbae7eca94084bef3c325a5d28fb73493d60a028e6b821e6ec11f22cfccfb5a6",
   "skills": [
     {
       "name": "automate-browser-with-pyproc",
@@ -360,8 +360,8 @@
     },
     {
       "path": "skills/ship-pyproc/references/release.md",
-      "bytes": 4957,
-      "sha256": "sha256:80238255aa22e4814274a78ac58768a14d30eb88a43045031190b4cf1a861df9"
+      "bytes": 5156,
+      "sha256": "sha256:6ff4a4198b73a91619dddea05c09e97436e9fcae7bba376f4add62f205c3137a"
     },
     {
       "path": "skills/start-pyproc/references/entry-map.md",

@@ -1,8 +1,9 @@
 # Changelog
 
 All notable changes to the public surface are documented here. Exact version pins are the
-install contract, so a breaking change only lands where a pin is deliberately moved. Releases
-happen only on an explicit maintainer decision; the Unreleased section accumulates until then.
+install contract, so a breaking change only lands where a pin is deliberately moved. A release
+follows as soon as main holds a behavior fix or contract change a consumer needs and the release gates
+pass; the Unreleased section accumulates until then.
 
 한국어 요약은 각 절 하단에 둔다.
 
