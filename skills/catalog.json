@@ -1,8 +1,8 @@
 {
   "format": "pyproc-skill-catalog",
   "version": 1,
-  "generatedFromDigest": "sha256:441c98ab27bcf8e6b7dfce11b114f721049266eaaf4d284072df4311957c708b",
-  "catalogDigest": "sha256:50331e3d671f1afcad3db141a336d1dc8982a327093484f71b9d4537f8cac65f",
+  "generatedFromDigest": "sha256:e130ab342fe8225c1db6efcb23618f38f789e1914d69746462fd17238d56f6fd",
+  "catalogDigest": "sha256:b609a7b8b7b3820c120069d72080f6460175e7e85a013b43fdb05592a80e7ab6",
   "skills": [
     {
       "name": "automate-browser-with-pyproc",
@@ -261,7 +261,7 @@
     {
       "path": "skills/automate-browser-with-pyproc/references/browser-automation.md",
       "bytes": 51682,
-      "sha256": "sha256:b16833fae6a5e82097d5a9af76c117ca609f9be6511f99e1c8492b9c8ae12368"
+      "sha256": "sha256:cbc4578272d7ca4927aa5f539accd1d50114966a2b57b126891c299523f76948"
     },
     {
       "path": "skills/automate-browser-with-pyproc/references/frame-space.md",
@@ -296,12 +296,12 @@
     {
       "path": "skills/control-pyproc/references/javascript-control.md",
       "bytes": 15983,
-      "sha256": "sha256:88aadeeca75cd95dd245358a75a29f7fb18562ea669d3b30658b7ed1ed1dbd9a"
+      "sha256": "sha256:42696dc69a5cfd12fdf66053f85f35ea0a884c267aa682165226a29da8841aed"
     },
     {
       "path": "skills/control-pyproc/references/python-sdk.md",
       "bytes": 22591,
-      "sha256": "sha256:093ddb925d8028738f6e362bf80dfb013ab4ef4536099740f1edc42d6df42e5f"
+      "sha256": "sha256:0bb6bd089ef2a671973b6ad8301611da224bb62e171cfe3dacdc38f81d4fdf05"
     },
     {
       "path": "skills/develop-pyproc/references/module-boundaries.md",
@@ -406,7 +406,7 @@
     {
       "path": "skills/use-pyproc-machine/references/machine-entrance.md",
       "bytes": 9453,
-      "sha256": "sha256:189f1357426623f5d2a6ca24f91208bb2a9436488fb7b5508e6c37fd1c47d5d4"
+      "sha256": "sha256:9ef096248d072581c960d076eef19f5cc896774f6ba87b7be6f4b47a82b6853c"
     },
     {
       "path": "skills/use-pyproc-machine/references/machine-fleet.md",

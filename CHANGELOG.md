@@ -13,6 +13,14 @@ pass; the Unreleased section accumulates until then.
 소비자가 핀한 버전에 아직 없는 subpath 목록이다(위 주석이 기계 판독 정본). 출하 문서가 이 이름을
 예시로 쓰면 미출하 표식이 함께 있어야 하고, tests/contracts/publicSurface.mjs가 그것을 문다.
 
+## 0.0.48 - 2026-12-18
+
+0.0.47 was tagged but not published: its release gate found the cross-process frame click below failing on Edge 159.
+This release carries both fixes.
+
+한국어: 0.0.47은 tag만 있고 게시하지 않았다. 배포 검사가 Edge 159에서 아래 별도 process frame 클릭 실패를 찾았고, 이
+릴리즈가 두 수정을 함께 싣는다.
+
 ### Fixed
 
 - **A click inside a cross-process frame lands where the frame shows the element on Chromium 159.** A frame that has
@@ -23,10 +31,6 @@ pass; the Unreleased section accumulates until then.
   한국어: Chromium 159에서 별도 process frame 안을 누르면 요소 밖에 도달하던 문제를 수정했다. 다른 process로 막 이동한
   frame은 owner보다 작게 배치될 수 있고(Edge 159는 300x150 frame을 100x50으로 배치했다), 누를 좌표를 그 크기로 늘려 계산해
   요소를 벗어났다. frame의 화면은 owner 내용 상자 모서리에서 시작하므로, 이제 owner의 변형 전 내용 상자 크기로 계산한다.
-
-## 0.0.47 - 2026-12-17
-
-### Fixed
 
 - **A check box a page draws under a transparent native control can be clicked.** Material check boxes (the Google
   Cloud console has them) lay a transparent `input` over the box they draw, and a click or check on that input timed
