@@ -13,6 +13,17 @@ pass; the Unreleased section accumulates until then.
 소비자가 핀한 버전에 아직 없는 subpath 목록이다(위 주석이 기계 판독 정본). 출하 문서가 이 이름을
 예시로 쓰면 미출하 표식이 함께 있어야 하고, tests/contracts/publicSurface.mjs가 그것을 문다.
 
+### Fixed
+
+- **A click inside a cross-process frame lands where the frame shows the element on Chromium 159.** A frame that has
+  just navigated to another process can lay itself out smaller than its owner (Edge 159 laid a 300 by 150 frame out at
+  100 by 50). The click point was scaled by that size and missed the element. The frame's own pixels still start at
+  its owner's content corner, so the point is now scaled by the owner's untransformed content box instead.
+
+  한국어: Chromium 159에서 별도 process frame 안을 누르면 요소 밖에 도달하던 문제를 수정했다. 다른 process로 막 이동한
+  frame은 owner보다 작게 배치될 수 있고(Edge 159는 300x150 frame을 100x50으로 배치했다), 누를 좌표를 그 크기로 늘려 계산해
+  요소를 벗어났다. frame의 화면은 owner 내용 상자 모서리에서 시작하므로, 이제 owner의 변형 전 내용 상자 크기로 계산한다.
+
 ## 0.0.47 - 2026-12-17
 
 ### Fixed

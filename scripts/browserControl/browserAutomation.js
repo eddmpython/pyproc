@@ -25,6 +25,7 @@ import {
   BROWSER_ACTIONABILITY_FUNCTION,
   browserActionabilityFingerprint,
   browserActionabilityRequirements,
+  frameContentSize,
   mapViewportPointToQuad,
   waitForBrowserActionability,
 } from "./browserActionability.js";
@@ -1786,18 +1787,18 @@ export class BrowserAutomation {
       const box = await this._sendCommand(sessionRef, "DOM.getBoxModel", {
         backendNodeId: entry.ownerBackendNodeId,
       }, commandResults, signal, trustedRead);
-      const quad = box.result?.model?.content || box.result?.model?.border;
-      if (!Array.isArray(quad) || quad.length !== 8) {
+      const ownerSize = frameContentSize(box.result?.model);
+      if (!ownerSize) {
         status.receivesEvents = false;
         status.reasons = [...new Set([...(status.reasons || []), "frameTransformUnsupported"])];
         status.frameChain = frameChain;
         return;
       }
-      frameChain.push({ frameId: entry.frameId, ownerQuad: quad.map(Number) });
+      frameChain.push({ frameId: entry.frameId, ownerQuad: box.result.model.content.map(Number), ownerSize });
     }
     const final = frameChain.at(-1);
     const point = status.topTranslated ? status.point
-      : mapViewportPointToQuad(status.point, status.viewport, final?.ownerQuad);
+      : mapViewportPointToQuad(status.point, final?.ownerSize, final?.ownerQuad);
     const metrics = point ? await this._sendCommand(sessionRef, "Page.getLayoutMetrics", {},
       commandResults, signal, trustedRead) : null;
     const layout = metrics?.result?.cssLayoutViewport || metrics?.result?.layoutViewport;

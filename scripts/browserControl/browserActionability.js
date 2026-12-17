@@ -20,19 +20,37 @@ export function viewportClippedCenter(rect, viewport) {
   return Object.freeze({ x: Math.floor((left + right) / 2), y: Math.floor((top + bottom) / 2) });
 }
 
-export function mapViewportPointToQuad(point, viewport, quad) {
+// The CSS size a frame's own pixels cover inside its owner, before the owner's transform: the owner's untransformed
+// border box (DOM.getBoxModel width and height) less borders and padding, in the ratio of the content quad's edges to
+// the border quad's. The frame's own innerWidth is not used: a cross-process frame that has just navigated can lay
+// itself out at a smaller size than its owner (Chromium 159), and its pixels still start at the owner's content corner.
+export function frameContentSize(model) {
+  const quads = [model?.content, model?.border];
+  if (!quads.every((quad) => Array.isArray(quad) && quad.length === 8 && quad.every(Number.isFinite))
+    || !Number.isFinite(model.width) || !Number.isFinite(model.height)) return null;
+  const edge = (quad, to) => Math.hypot(quad[to * 2] - quad[0], quad[to * 2 + 1] - quad[1]);
+  const borderWidth = edge(model.border, 1);
+  const borderHeight = edge(model.border, 3);
+  if (borderWidth <= 0 || borderHeight <= 0) return null;
+  return Object.freeze({
+    width: model.width * edge(model.content, 1) / borderWidth,
+    height: model.height * edge(model.content, 3) / borderHeight,
+  });
+}
+
+export function mapViewportPointToQuad(point, frameSize, quad) {
   if (!Array.isArray(quad) || quad.length !== 8 || !quad.every(Number.isFinite)
     || !Number.isFinite(point?.x) || !Number.isFinite(point?.y)
-    || !Number.isFinite(viewport?.width) || !Number.isFinite(viewport?.height)
-    || viewport.width <= 0 || viewport.height <= 0) return null;
+    || !Number.isFinite(frameSize?.width) || !Number.isFinite(frameSize?.height)
+    || frameSize.width <= 0 || frameSize.height <= 0) return null;
   const area = Math.abs(quad.reduce((sum, value, index) => {
     if (index % 2 !== 0) return sum;
     const next = (index + 2) % quad.length;
     return sum + value * quad[next + 1] - quad[index + 1] * quad[next];
   }, 0) / 2);
   if (area < 0.5) return null;
-  const u = point.x / viewport.width;
-  const v = point.y / viewport.height;
+  const u = point.x / frameSize.width;
+  const v = point.y / frameSize.height;
   const weights = [(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v];
   const x = weights.reduce((sum, weight, index) => sum + weight * quad[index * 2], 0);
   const y = weights.reduce((sum, weight, index) => sum + weight * quad[index * 2 + 1], 0);
@@ -143,7 +161,6 @@ export const BROWSER_ACTIONABILITY_FUNCTION = `function(requirements) {
     connected,
     rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
     point: { x: topX, y: topY },
-    viewport: { width: viewportWidth, height: viewportHeight },
     hitTargetPath,
     topTranslated,
     frameChain,

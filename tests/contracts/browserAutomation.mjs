@@ -26,6 +26,7 @@ import { SemanticInventory } from "../../scripts/automationSpace/semanticInvento
 import { BrowserSecretInput } from "../../scripts/browserControl/browserSecretInput.js";
 import {
   browserActionabilityFingerprint,
+  frameContentSize,
   mapViewportPointToQuad,
   viewportClippedCenter,
   waitForBrowserActionability,
@@ -264,6 +265,23 @@ export async function assertBrowserAutomationContract() {
   );
   assert(mappedPoint?.x === 110 && mappedPoint?.y === 70,
     "frame content quad 좌표 변환이 affine 중심을 보존하지 않았다");
+  // Edge 159가 300x150, 안쪽 여백 4, 테두리 3인 iframe에 돌려준 box model이다(b는 scale(0.5)).
+  const plainFrame = frameContentSize({ width: 314, height: 164,
+    content: [17, 17, 317, 17, 317, 167, 17, 167], border: [10, 10, 324, 10, 324, 174, 10, 174] });
+  const scaledFrame = frameContentSize({ width: 314, height: 164,
+    content: [347.5, 13.5, 497.5, 13.5, 497.5, 88.5, 347.5, 88.5], border: [344, 10, 501, 10, 501, 92, 344, 92] });
+  assert(plainFrame?.width === 300 && plainFrame?.height === 150
+      && scaledFrame?.width === 300 && scaledFrame?.height === 150,
+    "frame 크기를 owner의 변형 전 내용 상자에서 계산하지 않았다");
+  // 별도 process frame이 자기 화면을 100x50으로 배치해도 그 화면의 (42, 29)는 owner 내용 상자 모서리에서 그만큼 떨어진 곳이다.
+  const placeholderPoint = mapViewportPointToQuad({ x: 42, y: 29 }, plainFrame,
+    [17, 17, 317, 17, 317, 167, 17, 167]);
+  const scaledPoint = mapViewportPointToQuad({ x: 42, y: 29 }, scaledFrame,
+    [347.5, 13.5, 497.5, 13.5, 497.5, 88.5, 347.5, 88.5]);
+  assert(placeholderPoint?.x === 59 && placeholderPoint?.y === 46 && scaledPoint?.x === 368 && scaledPoint?.y === 28,
+    "frame 안 좌표를 owner 내용 상자의 같은 위치로 옮기지 않았다");
+  assert(frameContentSize({ width: 314, height: 164, content: [17, 17, 317, 17, 317, 167, 17, 167] }) === null,
+    "border quad 없는 box model을 frame 크기로 받아들였다");
   const fingerprintBase = {
     contextEpoch: 3,
     targetIdentity: "backend:11",
