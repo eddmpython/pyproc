@@ -13,6 +13,8 @@ pass; the Unreleased section accumulates until then.
 소비자가 핀한 버전에 아직 없는 subpath 목록이다(위 주석이 기계 판독 정본). 출하 문서가 이 이름을
 예시로 쓰면 미출하 표식이 함께 있어야 하고, tests/contracts/publicSurface.mjs가 그것을 문다.
 
+## 0.0.49 - 2026-12-23
+
 ### Fixed
 
 - **A pointer action reaches an item past the shown part of a list that has its own scroll bar.** Such an item lies
