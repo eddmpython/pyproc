@@ -18,6 +18,9 @@
     #drawn-check-wrap { position: relative; display: inline-block; width: 40px; height: 40px; }
     #drawn-check-action { position: absolute; inset: 0; width: 40px; height: 40px; margin: 0; opacity: 0; z-index: 1; }
     #drawn-check-box { position: absolute; left: 11px; top: 11px; width: 14px; height: 14px; border: 2px solid; }
+    #scroll-list { position: fixed; right: 0; top: 200px; width: 160px; height: 60px; overflow-y: auto; }
+    #scroll-list button { display: block; width: 100%; height: 30px; }
+    #scroll-list-cover { position: fixed; right: 0; top: 200px; width: 160px; height: 30px; z-index: 1; }
     #lazy-asset { display: block; margin-top: 2200px; width: 320px; height: 180px; background: #ddd; }
   </style>
 </head>
@@ -52,6 +55,10 @@
       <label><input id="check-action" type="checkbox"> Receive updates</label>
       <span id="drawn-check-wrap"><input id="drawn-check-action" type="checkbox" aria-labelledby="drawn-check-label"><span
         id="drawn-check-box"></span></span><span id="drawn-check-label">Accept drawn terms</span>
+      <div id="scroll-list"><button type="button">Place 1</button><button type="button">Place 2</button><button
+        type="button">Place 3</button><button type="button">Place 4</button><button type="button">Place 5</button><button
+        type="button">Place 6</button><button id="scroll-list-action" type="button">Place 7</button></div>
+      <div id="scroll-list-cover"></div>
       <input id="upload-action" type="file" data-testid="upload-field">
       <input id="hidden-upload-action" type="file" data-testid="hidden-upload-field" style="display: none">
       <button id="dialog-action" type="button">Confirm action</button>
@@ -163,7 +170,7 @@
       while (true) { /* renderer를 고의로 멈춰 post-send browser death를 실측한다. */ }
     });
     const actionabilityCounts = { moving: 0, covered: 0, enabled: 0, offscreen: 0, ancestor: 0,
-      shadow: 0, frame: 0, hover: 0, check: 0, drawnCheck: 0, drag: 0 };
+      shadow: 0, frame: 0, hover: 0, check: 0, drawnCheck: 0, scrollList: 0, drag: 0 };
     const trusted = {};
     const points = {};
     const recordAction = (name, event) => {
@@ -179,6 +186,7 @@
     document.getElementById("hover-action").addEventListener("mouseenter", (event) => recordAction("hover", event));
     document.getElementById("check-action").addEventListener("change", (event) => recordAction("check", event));
     document.getElementById("drawn-check-action").addEventListener("change", (event) => recordAction("drawnCheck", event));
+    document.getElementById("scroll-list-action").addEventListener("click", (event) => recordAction("scrollList", event));
     let dialogDecision = null;
     document.getElementById("dialog-action").addEventListener("click", () => {
       dialogDecision = confirm("browser control confirmation") ? "accepted" : "dismissed";

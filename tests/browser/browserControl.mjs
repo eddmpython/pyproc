@@ -834,6 +834,26 @@ try {
       && toolText(transparentCover).code === "BROWSER_AUTOMATION_ACTIONABILITY_TIMEOUT",
   JSON.stringify({ drawn: toolText(drawnCheck).code || "ok", cover: toolText(transparentCover).code,
     counts: drawnState?.counts }));
+  const coveredItem = await callTool("browserAct", {
+    sessionRef,
+    actions: [{ kind: "click", locator: { by: "role", value: "button", name: "Place 1" }, timeoutMs: 300,
+      expectedRisk: "externalEffect" }],
+  });
+  const hiddenItem = await callTool("browserAct", {
+    sessionRef,
+    actions: [{ kind: "click", locator: { by: "role", value: "button", name: "Place 7" }, timeoutMs: 2000,
+      expectedRisk: "externalEffect" }],
+  });
+  const listState = toolText(await browserCommand(sessionRef, "Runtime.evaluate", {
+    expression: "window.browserControlFixture.actionability()", returnByValue: true,
+  }, "externalEffect")).result?.result?.value;
+  check("자체 스크롤이 있는 목록의 보이지 않는 항목은 목록을 스크롤해 누르고, 다른 요소가 덮은 항목은 스크롤하지 않고 거절함",
+    hiddenItem.result.isError !== true && listState?.counts.scrollList === 1
+      && listState.trusted.scrollList === true && coveredItem.result.isError === true
+      && toolText(coveredItem).code === "BROWSER_AUTOMATION_ACTIONABILITY_TIMEOUT"
+      && toolText(coveredItem).outcome === "notSent",
+  JSON.stringify({ hidden: toolText(hiddenItem).code || "ok", message: toolText(hiddenItem).message,
+    covered: toolText(coveredItem), counts: listState?.counts }));
 
   const dialogAction = toolText(await callTool("browserAct", {
     sessionRef,

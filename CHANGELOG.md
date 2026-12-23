@@ -13,6 +13,16 @@ pass; the Unreleased section accumulates until then.
 소비자가 핀한 버전에 아직 없는 subpath 목록이다(위 주석이 기계 판독 정본). 출하 문서가 이 이름을
 예시로 쓰면 미출하 표식이 함께 있어야 하고, tests/contracts/publicSurface.mjs가 그것을 문다.
 
+### Fixed
+
+- **A pointer action reaches an item past the shown part of a list that has its own scroll bar.** Such an item lies
+  inside the window but is not drawn there, so the action waited as if something covered it and timed out as
+  `intercepted`. The list is now scrolled to the item first, as the window already was for an element outside it. An
+  element that something else covers is still waited for without scrolling, and a refusal stays `notSent`.
+
+한국어: 자체 스크롤이 있는 목록에서 보이지 않는 항목을 누르면, 창 밖의 요소처럼 그 항목까지 목록을 먼저 스크롤한다. 이전에는
+다른 요소가 덮은 것으로 판정해 `intercepted`로 시간 초과됐다. 실제로 덮인 요소는 이전처럼 스크롤하지 않고 기다린다.
+
 ## 0.0.48 - 2026-12-18
 
 0.0.47 was tagged but not published: its release gate found the cross-process frame click below failing on Edge 159.

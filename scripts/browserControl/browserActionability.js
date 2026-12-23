@@ -110,6 +110,22 @@ export const BROWSER_ACTIONABILITY_FUNCTION = `function(requirements) {
     return null;
   };
   const hitTargetPath = inViewport && hit ? composedPath(this, hit) : null;
+  // An item past the shown part of a list with its own scroll bar has a rect inside the window but is not drawn there,
+  // so the point lands on something else. It is brought into view like an element outside the window. An element that
+  // something covers is drawn: it stays in the stack at its point, and waits for the cover to go.
+  const inScroller = () => {
+    for (let node = this; node; node = node.assignedSlot || node.parentNode || node.host) {
+      if (node === this || node.nodeType !== 1) continue;
+      const box = getComputedStyle(node);
+      if ((/auto|scroll/.test(box.overflowY) && node.scrollHeight > node.clientHeight)
+        || (/auto|scroll/.test(box.overflowX) && node.scrollWidth > node.clientWidth)) return true;
+    }
+    return false;
+  };
+  const drawnAtPoint = () => (root && typeof root.elementsFromPoint === "function" ? root : this.ownerDocument)
+    .elementsFromPoint(x, y).some((node) => composedPath(this, node) !== null);
+  const scrolledAway = rendered && inViewport && hitTargetPath === null && style.pointerEvents !== "none"
+    && inScroller() && !drawnAtPoint();
   let receivesEvents = hitTargetPath !== null;
   let topX = x;
   let topY = y;
@@ -153,7 +169,9 @@ export const BROWSER_ACTIONABILITY_FUNCTION = `function(requirements) {
   if (requirements.visible && !visible) reasons.push("notVisible");
   if (requirements.enabled && !enabled) reasons.push("notEnabled");
   if (requirements.editable && !editable) reasons.push("notEditable");
-  if (requirements.receivesEvents && !receivesEvents) reasons.push(inViewport ? "intercepted" : "outsideViewport");
+  if (requirements.receivesEvents && !receivesEvents) {
+    reasons.push(inViewport && !scrolledAway ? "intercepted" : "outsideViewport");
+  }
   return {
     tag: this.tagName.toLowerCase(),
     type: String(this.getAttribute("type") || "").toLowerCase(),
@@ -169,7 +187,7 @@ export const BROWSER_ACTIONABILITY_FUNCTION = `function(requirements) {
     editable,
     inViewport,
     receivesEvents,
-    needsScroll: rendered && (seen || pointer) && !inViewport,
+    needsScroll: rendered && (seen || pointer) && (!inViewport || (pointer && scrolledAway)),
     reasons,
   };
 }`;
